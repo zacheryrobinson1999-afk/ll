@@ -44,13 +44,20 @@ Before deploying any auth-enabled API build, run the database migration explicit
 
 Migrations are intentionally not run when the API starts.
 
+## Public no-account mode
+
+- The active web/API surface is intentionally public for the current stage: no login or
+  account is required for manuals, fleet information, maintenance pages, or tools.
+- Admin, account, private-workshop, and audit routes remain in the repository and database
+  migrations for later re-enablement, but they are not mounted by the active API router.
+- Manual-open, fleet-view, login, and daycode-usage tracking are disabled in this mode.
+
 ## Authentication limits
 
 - Five failed attempts for the same normalized technician name from the same IP
   lock that name/IP pair for 15 minutes.
 - Any IP is throttled after 20 login attempts in a rolling 15-minute window.
-- Login failures always return the same HTTP 401 response to avoid exposing
-  account state.
+- Login failures always return the same HTTP 401 response.
 
 Never commit secret values to the repository.
 

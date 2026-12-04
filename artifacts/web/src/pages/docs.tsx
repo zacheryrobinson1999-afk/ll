@@ -1,8 +1,5 @@
 import ManualDetail from './manual-detail';
-import { ManualShortcut } from '@/components/manual-shortcut';
-import { useBookmarks } from '@/hooks/useBookmarks';
-import { useManualActivity } from '@/hooks/useManualActivity';
-import { manualDetailHref, recentManuals, bookmarkedManuals } from '../../../api-server/src/lib/catalog/manualDetail';
+import { manualDetailHref } from '../../../api-server/src/lib/catalog/manualDetail';
 import { useMemo, type MouseEvent } from 'react';
 import { TECH_DOCS, SYSTEM_COLORS, SYSTEM_ICONS, type TechDoc } from '@/data/techDocs';
 import { useDocumentLibrary } from '@/hooks/useDocumentLibrary';
@@ -14,7 +11,6 @@ import { Search, ExternalLink, FileText, Star, X } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { FLEET } from '@/data/craneFleet';
 import { availableCategories, filterManuals, manufacturerGroups, systemGroups, groupExamples, groupDescription, modelGroups, manualModels, manualCategories } from '../../../api-server/src/lib/catalog/manualLibrary';
-import { BookmarkButton } from '@/components/bookmark-button';
 import { useSearch } from 'wouter';
 
 
@@ -54,7 +50,6 @@ function DocumentCard({ doc, favourite, onSelect, onOpen, onToggleFavourite, com
         </div>
       </CardHeader>
       <CardContent className={`mt-auto ${compact ? 'p-4 pt-1' : 'p-5 pt-1'}`}>
-        <div className="mb-3"><BookmarkButton documentId={doc.id} /></div>
         <p className="mb-3 line-clamp-2 text-sm leading-relaxed text-foreground/80">{doc.summary}</p>
         <div className="mb-4 flex flex-wrap gap-1.5 text-xs text-muted-foreground">
           {manualModels(doc, FLEET).slice(0, 4).map((model) => <Badge key={model} variant="outline" className="max-w-full truncate bg-secondary/20 font-normal">{model}</Badge>)}
@@ -83,10 +78,6 @@ export default function DocsPage() {
   const documentType = params.get('documentType') ?? '';
   const favouritesOnly = params.get('favourites') === '1';
   const detailId = params.get('document');
-  const { bookmarks } = useBookmarks();
-  const activity = useManualActivity(detailId);
-  const recents = recentManuals(TECH_DOCS, activity.events);
-  const saved = bookmarkedManuals(TECH_DOCS, bookmarks);
   const { favouriteIds, toggleFavourite } = useDocumentLibrary();
   const categories = useMemo(() => availableCategories(TECH_DOCS), []);
   const update = (values: Record<string, string>, replace = false) => {
@@ -109,7 +100,6 @@ export default function DocsPage() {
   return <div className="mx-auto flex min-h-full w-full max-w-[1400px] flex-col gap-5 p-4 pb-24 sm:p-6 md:p-8">
     <div className="flex flex-wrap items-start justify-between gap-2">
       <div><p className="mb-1 text-xs font-bold uppercase tracking-[0.18em] text-primary">Technical library</p><h1 className="text-4xl font-extrabold tracking-tight text-foreground">Manuals</h1><p className="mt-2 max-w-2xl text-base text-muted-foreground">{TECH_DOCS.length} documents · Find useful information by manufacturer, model, system, or job.</p></div>
-      <Link href="/bookmarks" className="inline-flex min-h-11 items-center font-semibold text-primary">Your private bookmarks</Link>
     </div>
     <div className="relative">
       <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
@@ -126,11 +116,6 @@ export default function DocsPage() {
       <Button variant={system ? 'default' : 'outline'} className="min-h-10" onClick={() => update({ system: 'browse', manufacturer: '', model: '' })}>System / job</Button>
       <Button variant={!manufacturer && !model && !system && category === 'All' && !favouritesOnly ? 'outline' : 'secondary'} className="min-h-10" onClick={clearFilters}>All manuals</Button>
     </div>
-    {!searching && !manufacturer && category === 'All' && !favouritesOnly && !system && <>
-      {recents.length > 0 && <section className="space-y-3" aria-label="Recently opened"><h2 className="text-xl font-bold">Recently opened</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{recents.map(({ doc, openedAt }) => <ManualShortcut key={doc.id} doc={doc} openedAt={openedAt} />)}</div></section>}
-      {saved.length > 0 && <section className="space-y-3" aria-label="Bookmarked manuals"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Bookmarked manuals</h2><Link href="/bookmarks" className="min-h-11 py-2 text-primary">View all bookmarks</Link></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{saved.map(doc => <ManualShortcut key={doc.id} doc={doc} />)}</div></section>}
-      {activity.error && <Button variant="ghost" onClick={activity.retry}>Retry recent manuals</Button>}
-    </>}
     {!searching && <nav aria-label="Manual library breadcrumb" className="flex flex-wrap items-center gap-2 text-sm">
       <Button variant="ghost" className="min-h-11" onClick={() => update({ system: '', manufacturer: '', model: '', document: '' })}>Manuals</Button>
       {system && system !== 'browse' && <><span>/</span><Button variant="ghost" className="min-h-11" onClick={() => update({ system: 'browse', document: '' })}>{system}</Button></>}

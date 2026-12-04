@@ -16,7 +16,6 @@ import { Search, Weight, Maximize2, MoveHorizontal, Info, Settings2, Truck, Plus
 import { toast } from 'sonner';
 import { useLocation, useSearch } from 'wouter';
 import { FleetWorkspace } from '@/components/fleet-workspace';
-import { useAuth } from '@/lib/auth-context';
 import { useFavouriteCranes } from '@/hooks/useFavouriteCranes';
 
 type FormState = {
@@ -52,8 +51,7 @@ export default function FleetPage() {
   const [addOpen, setAddOpen] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [customCranes, setCustomCranes] = useState<CraneModel[]>(() => loadCustomCranes());
-  const { user } = useAuth();
-  const { favouriteCraneIds, toggleFavouriteCrane } = useFavouriteCranes(user?.id);
+  const { favouriteCraneIds, toggleFavouriteCrane } = useFavouriteCranes('public');
 
   const allCranes = useMemo(() => [...FLEET, ...customCranes], [customCranes]);
 

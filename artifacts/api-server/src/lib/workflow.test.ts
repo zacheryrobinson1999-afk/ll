@@ -46,18 +46,16 @@ test('all workflow reads authenticate and mutations also enforce same origin', (
   }
 });
 
-test('manual stream records known document only after successful GET, excluding HEAD/prefetch', async () => {
+test('manual stream is public and does not record document activity', async () => {
   for (const mode of ['GET', 'HEAD', 'prefetch']) {
-    const events: unknown[] = [];
-    const router = createDocsRouter(async () => ({ Body: Readable.from(['pdf']) } as never), async (owner, event) => { events.push({ owner, event }); });
+    const router = createDocsRouter(async () => ({ Body: Readable.from(['pdf']) } as never));
     const handler = router.stack[0].route!.stack.at(-1)!.handle;
     const response = Object.assign(new Writable({ write(_chunk, _encoding, callback) { callback(); } }), { statusCode: 200, setHeader() {} });
     const finished = once(response, 'finish');
     await handler({ method: mode === 'HEAD' ? 'HEAD' : 'GET', headers: mode === 'prefetch' ? { purpose: 'prefetch' } : {},
-      params: { filename: TECH_DOCS[0]!.cleanFile }, auth: { technicianId: 'owner' } } as never, response as never, () => {});
+      params: { filename: TECH_DOCS[0]!.cleanFile } } as never, response as never, () => {});
     await finished;
-    assert.equal(events.length, mode === 'GET' ? 1 : 0);
-    if (events.length) assert.deepEqual(events[0], { owner: 'owner', event: { type: 'manual_opened', entityType: 'document', entityId: TECH_DOCS[0]!.id } });
+    assert.equal(response.statusCode, 200);
   }
 });
 

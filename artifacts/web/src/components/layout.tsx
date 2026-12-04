@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
 import {
   Home,
@@ -7,39 +7,25 @@ import {
   BookOpen,
   Calculator,
   Search,
-  User,
-  Shield,
-  StickyNote,
-  CalendarDays,
-  HardHat,
 } from 'lucide-react';
-import { useAuth } from '@/lib/auth-context';
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 
 export function Layout({ children }: { children: ReactNode }) {
   const [location] = useLocation();
-  const [, setLocation] = useLocation();
-  const { user, logout } = useAuth();
-  const [accountOpen, setAccountOpen] = useState(false);
 
   const navItems = [
     { href: '/', label: 'Home', icon: Home },
     { href: '/fleet', label: 'Fleet', icon: Truck },
     { href: '/maintenance', label: 'Maintenance', icon: Wrench },
     { href: '/docs', label: 'Documents', icon: BookOpen },
-    { href: '/workshop', label: 'My Workshop', icon: HardHat },
-    { href: '/notes', label: 'Workshop Notes', icon: StickyNote },
-    { href: '/diary', label: 'Diary', icon: CalendarDays },
     { href: '/tools', label: 'Tools', icon: Calculator },
   ];
 
   const mobileNavItems = [
     { href: '/', label: 'Home', icon: Home },
+    { href: '/fleet', label: 'Fleet', icon: Truck },
     { href: '/docs', label: 'Manuals', icon: BookOpen },
-    { href: '/workshop', label: 'Workshop', icon: HardHat },
-    { href: '/notes', label: 'Notes', icon: StickyNote },
-    { href: '/#search', label: 'Search', icon: Search },
+    { href: '/tools', label: 'Tools', icon: Calculator },
+    { href: '/maintenance', label: 'Service', icon: Wrench },
   ];
 
   const isActive = (href: string) => {
@@ -108,16 +94,6 @@ export function Layout({ children }: { children: ReactNode }) {
               <Search className="h-5 w-5" />
             </Link>
 
-            <button
-              type="button"
-              className="hidden h-10 w-10 items-center justify-center rounded-md border border-border bg-card hover:border-primary/50 hover:bg-secondary sm:flex"
-              aria-label="User"
-              onClick={() => void logout().then(() => setLocation('/login'))}
-              title="Sign out"
-            >
-              <User className="h-5 w-5" />
-            </button>
-            {user?.role === 'admin' && <Link href="/admin" className="flex h-10 w-10 items-center justify-center rounded-md border border-border bg-card hover:border-primary/50" aria-label="Administration"><Shield className="h-5 w-5" /></Link>}
           </div>
         </div>
       </header>
@@ -152,21 +128,8 @@ export function Layout({ children }: { children: ReactNode }) {
               </Link>
             );
           })}
-          <button type="button" className="flex min-h-[68px] flex-col items-center justify-center gap-1 text-muted-foreground hover:text-foreground" onClick={() => setAccountOpen(true)}>
-            <User className="h-5 w-5" /><span className="text-[9px] font-bold uppercase tracking-wider">Account</span>
-          </button>
         </div>
       </nav>
-      <Sheet open={accountOpen} onOpenChange={setAccountOpen}>
-        <SheetContent side="bottom" className="rounded-t-xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-          <SheetHeader className="text-left"><SheetTitle>Account</SheetTitle><SheetDescription>Signed in as {user?.name}</SheetDescription></SheetHeader>
-          <div className="mt-5 grid gap-3">
-            <Button asChild variant="outline" className="h-12"><Link href="/diary" onClick={() => setAccountOpen(false)}><CalendarDays className="mr-2 h-5 w-5" />Technician Diary</Link></Button>
-            {user?.role === 'admin' && <Button asChild variant="outline" className="h-12"><Link href="/admin" onClick={() => setAccountOpen(false)}><Shield className="mr-2 h-5 w-5" />Administration</Link></Button>}
-            <Button variant="destructive" className="h-12" onClick={() => void logout().then(() => setLocation('/login'))}>Sign out</Button>
-          </div>
-        </SheetContent>
-      </Sheet>
     </div>
   );
 }

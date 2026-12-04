@@ -109,9 +109,10 @@ test('per-IP throttle begins at the documented 20 attempts per 15 minutes', () =
 
 test('all login failures share one generic status and response policy', () => {
   assert.equal(INVALID_LOGIN_STATUS, 401);
-  assert.deepEqual(INVALID_LOGIN_RESPONSE, { error: 'Invalid username or password' });
-  assert.deepEqual(readLoginBody({ username: 'known', password: 'wrong' }), { username: 'known', password: 'wrong' });
-  assert.deepEqual(readLoginBody({ username: 'unknown', password: 'wrong' }), { username: 'unknown', password: 'wrong' });
+  assert.deepEqual(INVALID_LOGIN_RESPONSE, { error: 'Invalid technician name' });
+  assert.deepEqual(readLoginBody({ username: 'known' }), { username: 'known' });
+  assert.deepEqual(readLoginBody({ username: 'unknown', password: 'ignored' }), { username: 'unknown' });
+  assert.equal(readLoginBody({ username: '' }), null);
 });
 
 test('disabled, expired, and revoked sessions are unusable', () => {
@@ -250,15 +251,15 @@ test('invalid authenticated daycode requests are audited without generated codes
   }]);
 });
 
-test('protected document route authenticates before accessing B2', () => {
+test('public document route does not require an account', () => {
   const routerStack = (createDocsRouter() as unknown as { stack: Array<{
     route?: { path?: string; stack: Array<{ handle: unknown }> };
   }> }).stack;
   const documentRoute = routerStack.find((layer) => layer.route?.path === '/docs/:filename')?.route;
 
   assert.ok(documentRoute);
-  assert.equal(documentRoute.stack[0]?.handle, requireAuth);
-  assert.equal(typeof documentRoute.stack[1]?.handle, 'function');
+  assert.notEqual(documentRoute.stack[0]?.handle, requireAuth);
+  assert.equal(typeof documentRoute.stack[0]?.handle, 'function');
 });
 
 test('normalized usernames remain uniquely indexed and password fingerprints are not', () => {
@@ -268,12 +269,13 @@ test('normalized usernames remain uniquely indexed and password fingerprints are
   assert.deepEqual(uniqueIndexNames, ['technicians_normalized_name_unique']);
 });
 
-test('daycode generation authenticates before invoking its handler', () => {
+test('daycode generation is public without account tracking', () => {
   const route = (daycodesRouter as unknown as { stack: Array<{
     route?: { path?: string; stack: Array<{ handle: unknown }> };
   }> }).stack.find((layer) => layer.route?.path === '/daycodes/generate')?.route;
   assert.ok(route);
-  assert.equal(route.stack[0]?.handle, requireAuth);
+  assert.notEqual(route.stack[0]?.handle, requireAuth);
+  assert.equal(route.stack.length, 2);
 });
 
 test('document handler preserves filename validation before B2 retrieval', async () => {
@@ -296,7 +298,7 @@ test('document handler preserves filename validation before B2 retrieval', async
     },
   };
 
-  await documentRoute?.stack[1]?.handle(
+  await documentRoute?.stack[0]?.handle(
     { params: { filename: '../private.pdf' } },
     response,
   );
@@ -322,7 +324,7 @@ test('authenticated document handler reaches its B2 retrieval dependency', async
     },
   };
 
-  await documentRoute?.stack[1]?.handle(
+  await documentRoute?.stack[0]?.handle(
     { params: { filename: 'manual.pdf' } },
     response,
   );

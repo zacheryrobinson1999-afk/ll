@@ -1,29 +1,16 @@
 import { Router } from 'express';
 
-import { hashClientIp } from '../lib/passwords';
-import { recordDaycodeUsage } from '../lib/daycodeAudit';
-import { generateAuditedDaycodes } from '../lib/daycodeService';
-import { requireAuth } from '../middleware/auth';
+import { generateDailyCodes } from '../lib/dailyCodes';
 import { requireSameOrigin } from '../middleware/sameOrigin';
 
 const router = Router();
 
-router.post('/daycodes/generate', requireAuth, requireSameOrigin, async (req, res, next) => {
+router.post('/daycodes/generate', requireSameOrigin, async (req, res, next) => {
   try {
     const body = req.body as { serial?: unknown; date?: unknown };
     const serial = typeof body.serial === 'string' ? body.serial : '';
     const date = typeof body.date === 'string' ? body.date : '';
-    const auth = req.auth!;
-
-    const result = await generateAuditedDaycodes(
-      { serial, date },
-      {
-        technicianId: auth.technicianId,
-        technicianName: auth.name,
-        ipHash: hashClientIp(req.ip || 'unknown'),
-      },
-      recordDaycodeUsage,
-    );
+    const result = generateDailyCodes(serial, date);
 
     res.json({ ...result, serial: serial.trim(), date });
   } catch (error) {
