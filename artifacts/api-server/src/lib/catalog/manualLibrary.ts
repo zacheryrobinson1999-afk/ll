@@ -216,7 +216,17 @@ function modelMentionedInDocument(doc: LibraryDocument, label: string): boolean 
   const tokens = modelTokens(label);
   if (!tokens.length) return false;
   const pattern = new RegExp('(^|[^a-z0-9])' + tokens.join('[^a-z0-9]*') + '([^a-z0-9]|$)', 'i');
-  return pattern.test(text);
+  if (pattern.test(text)) return true;
+  // A specific fleet link plus an exact model in the document's applicability
+  // list is strong evidence for model grouping, even when the title is for a
+  // component catalogue rather than the crane itself.
+  return fleetModelEvidence(doc, label);
+}
+
+function fleetModelEvidence(doc: LibraryDocument, label: string): boolean {
+  const key = compactSearch(label);
+  return doc.craneTypes.some(type => compactSearch(type) === key)
+    && doc.appliesTo.some(id => compactSearch(id).includes(key) || compactSearch(id) === key);
 }
 
 /**
