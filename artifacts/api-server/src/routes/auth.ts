@@ -6,7 +6,6 @@ import {
   hashClientIp,
   normalizeUsername,
   performDummyPasswordVerification,
-  verifyPassword,
 } from '../lib/passwords';
 import {
   SESSION_COOKIE_NAME,
@@ -32,19 +31,18 @@ function requestIp(req: Request): string {
   return req.ip || 'unknown';
 }
 
-export function readLoginBody(body: unknown): { username: string; password: string } | null {
+export function readLoginBody(body: unknown): { username: string } | null {
   if (
     !body ||
     typeof body !== 'object' ||
-    typeof (body as Record<string, unknown>).username !== 'string' ||
-    typeof (body as Record<string, unknown>).password !== 'string'
+    typeof (body as Record<string, unknown>).username !== 'string'
   ) {
     return null;
   }
 
-  const { username, password } = body as { username: string; password: string };
-  if (!username || username.length > 160 || !password || password.length > 128) return null;
-  return { username, password };
+  const { username } = body as { username: string };
+  if (!username || username.length > 160) return null;
+  return { username };
 }
 
 async function recordAttempt(
@@ -186,24 +184,6 @@ router.post('/auth/login', async (req, res, next) => {
     if (!technician.active) {
       await performDummyPasswordVerification();
       await recordAttempt(normalizedName, ipHash, 'disabled', technician.id);
-      res.status(INVALID_LOGIN_STATUS).json(INVALID_LOGIN_RESPONSE);
-      return;
-    }
-
-    const validPassword = await verifyPassword(
-      input.password,
-      technician.accessCodeHash,
-      technician.accessCodeSalt,
-    );
-
-    if (!validPassword) {
-      const failures = await failedAttemptsSinceLastSuccess(normalizedName, ipHash);
-      await recordAttempt(
-        normalizedName,
-        ipHash,
-        shouldLockAfterFailure(failures) ? 'locked' : 'failed',
-        technician.id,
-      );
       res.status(INVALID_LOGIN_STATUS).json(INVALID_LOGIN_RESPONSE);
       return;
     }

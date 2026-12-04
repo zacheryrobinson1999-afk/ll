@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 
 import { UnifiedSearchBox } from '@/components/unified-search';
-import { DashboardSections } from '@/components/dashboard-sections';
 
 const quickLinks = [
   {
@@ -145,8 +144,6 @@ export default function HomePage() {
         <section className="relative -mt-1 py-6">
           <UnifiedSearchBox />
         </section>
-
-        <DashboardSections />
 
         {/* QUICK ACCESS */}
         <section className="py-6">

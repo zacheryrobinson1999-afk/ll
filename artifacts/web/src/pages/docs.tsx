@@ -1,16 +1,13 @@
 import ManualDetail from './manual-detail';
-import { ManualShortcut } from '@/components/manual-shortcut';
-import { useBookmarks } from '@/hooks/useBookmarks';
-import { useManualActivity } from '@/hooks/useManualActivity';
-import { manualDetailHref, recentManuals, bookmarkedManuals } from '../../../api-server/src/lib/catalog/manualDetail';
+import { manualDetailHref } from '../../../api-server/src/lib/catalog/manualDetail';
 import { useMemo, type MouseEvent } from 'react';
 import { TECH_DOCS, SYSTEM_COLORS, SYSTEM_ICONS, type TechDoc } from '@/data/techDocs';
 import { useDocumentLibrary } from '@/hooks/useDocumentLibrary';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowRight, BookOpen, ChevronRight, Clock3, ExternalLink, FileText, Filter, Layers3, Search, Star, Truck, Wrench, X } from 'lucide-react';
-import { Link, useLocation } from 'wouter';
+import { BookOpen, ChevronRight, ExternalLink, FileText, Filter, Layers3, Search, Star, Truck, Wrench, X } from 'lucide-react';
+import { useLocation } from 'wouter';
 import { FLEET } from '@/data/craneFleet';
 import { availableCategories, filterManuals, manufacturerGroups, subsystemGroups, groupExamples, groupDescription, modelGroups, manualModels, manualCategories, manualSubsystem } from '../../../api-server/src/lib/catalog/manualLibrary';
 import { useSearch } from 'wouter';
@@ -125,10 +122,6 @@ export default function DocsPage() {
   const documentType = params.get('documentType') ?? '';
   const favouritesOnly = params.get('favourites') === '1';
   const detailId = params.get('document');
-  const { bookmarks } = useBookmarks();
-  const activity = useManualActivity(detailId);
-  const recents = recentManuals(TECH_DOCS, activity.events);
-  const saved = bookmarkedManuals(TECH_DOCS, bookmarks);
   const { favouriteIds, toggleFavourite } = useDocumentLibrary();
   const categories = useMemo(() => availableCategories(TECH_DOCS), []);
   const subsystemCounts = useMemo(() => new Map(subsystemGroups(TECH_DOCS).map(group => [group.label, group.count] as const)), []);
@@ -218,9 +211,6 @@ export default function DocsPage() {
               <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Find the right manual fast.</h1>
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Search by crane, system, document number, or the job in front of you.</p>
             </div>
-            <Link href="/bookmarks" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-3 text-sm font-bold text-primary hover:border-primary">
-              <Star className="h-4 w-4" /> Saved manuals <ArrowRight className="h-4 w-4" />
-            </Link>
           </div>
           <div className="relative mt-5">
             <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
@@ -229,7 +219,7 @@ export default function DocsPage() {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><BookOpen className="h-4 w-4 text-primary" /> {TECH_DOCS.length} manuals</span>
-            <span className="inline-flex items-center gap-1.5"><Clock3 className="h-4 w-4 text-primary" /> Recently opened stays here</span>
+            <span className="inline-flex items-center gap-1.5"><BookOpen className="h-4 w-4 text-primary" /> Public library access</span>
           </div>
         </div>
       </section>
@@ -259,10 +249,6 @@ export default function DocsPage() {
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><Wrench className="h-5 w-5" /></span>
               <span><span className="block text-sm font-bold">Auxiliary documents</span><span className="mt-1 block text-xs text-muted-foreground">Engine, driveline, transmission, controls…</span></span>
             </button>
-            <Link href="/bookmarks" className="flex min-h-24 items-center gap-3 rounded-2xl border border-border bg-card p-4 hover:border-primary">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary"><Star className="h-5 w-5" /></span>
-              <span><span className="block text-sm font-bold">Open saved manuals</span><span className="mt-1 block text-xs text-muted-foreground">Your bookmarks and favourites</span></span>
-            </Link>
           </section>
 
           <section aria-label="Auxiliary documents" className="rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:p-5">
@@ -286,10 +272,6 @@ export default function DocsPage() {
             </div>
           </section>
 
-          {recents.length > 0 && <section className="space-y-3" aria-label="Recently opened"><div className="flex items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Pick up where you left off</p><h2 className="mt-1 text-xl font-bold">Recently opened</h2></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{recents.slice(0, 3).map(({ doc, openedAt }) => <ManualShortcut key={doc.id} doc={doc} openedAt={openedAt} />)}</div></section>}
-
-          {saved.length > 0 && <section className="space-y-3" aria-label="Bookmarked manuals"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Your references</p><h2 className="mt-1 text-xl font-bold">Bookmarked manuals</h2></div><Link href="/bookmarks" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-primary">View all <ArrowRight className="h-4 w-4" /></Link></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{saved.slice(0, 3).map(doc => <ManualShortcut key={doc.id} doc={doc} />)}</div></section>}
-          {activity.error && <Button variant="ghost" onClick={activity.retry}>Retry recently opened</Button>}
         </>
       )}
 
