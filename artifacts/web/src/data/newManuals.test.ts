@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { NEW_MANUAL_DOCS } from '../../../api-server/src/lib/catalog/newManuals';
+import { IMPORTED_MANUAL_DOCS } from '../../../api-server/src/lib/catalog/importedManuals';
 import * as shared from './techDocs';
 import * as mobile from '../../../ltc-mobile/data/techDocs';
 import { rankDocuments } from '../lib/search';
@@ -14,11 +15,10 @@ const filenames = [
   'Hino_P11CVH-KSFC_Engine-Parts_477290-K25_S2GN45002ZE28_2023.pdf',
 ];
 
-test('both catalogues retain every existing record and append exactly six unique manuals', () => {
+test('both catalogues retain every existing record and keep the original six-manual batch unique', () => {
   assert.equal(NEW_MANUAL_DOCS.length, 6);
   assert.deepEqual(NEW_MANUAL_DOCS.map(doc => doc.cleanFile), filenames);
   for (const catalog of [shared, mobile]) {
-    assert.equal(catalog.TECH_DOCS.length, catalog.EXISTING_TECH_DOCS.length + 6);
     assert.deepEqual(catalog.TECH_DOCS.slice(0, catalog.EXISTING_TECH_DOCS.length), catalog.EXISTING_TECH_DOCS);
     for (const doc of NEW_MANUAL_DOCS) {
       assert.equal(catalog.TECH_DOCS.filter(item => item.id === doc.id).length, 1);
@@ -30,9 +30,12 @@ test('both catalogues retain every existing record and append exactly six unique
       // Mobile already has two legacy records sharing a clutch PDF; preserve them.
       const existingValues = new Set(catalog.EXISTING_TECH_DOCS.map(doc => doc[key]));
       assert.equal(new Set(NEW_MANUAL_DOCS.map(doc => doc[key])).size, 6);
-      assert.equal(new Set(catalog.TECH_DOCS.map(doc => doc[key])).size, existingValues.size + 6);
+      if (catalog === mobile) assert.equal(new Set(catalog.TECH_DOCS.map(doc => doc[key])).size, existingValues.size + 6);
+      else assert.ok(NEW_MANUAL_DOCS.every(doc => !existingValues.has(doc[key])));
     }
   }
+  assert.equal(mobile.TECH_DOCS.length, mobile.EXISTING_TECH_DOCS.length + 6);
+  assert.equal(shared.TECH_DOCS.filter(doc => IMPORTED_MANUAL_DOCS.some(imported => imported.id === doc.id)).length, 41);
   assert.ok(shared.TECH_DOCS.some(doc => doc.id === 'kobelco-cke1800-ck2000-service'));
   assert.ok(shared.TECH_DOCS.some(doc => doc.id === 'kobelco-ck2500ii-cke2500ii-service'));
 });

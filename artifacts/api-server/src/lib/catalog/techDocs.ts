@@ -10,6 +10,7 @@ import { VERIFIED_MANUAL_DOCS } from './verifiedManuals';
 import { NEW_MANUAL_DOCS } from './newManuals';
 import { LTM1120_AT40_DOCS } from './ltm1120At40Docs';
 import { GMK5250XL1_DOCS } from './gmk5250xl1Docs';
+import { IMPORTED_MANUAL_DOCS } from './importedManuals';
 
 export type DocSystem =
   | 'LICCON 1'
@@ -26,7 +27,8 @@ export type DocSystem =
   | 'Allison'
   | 'Eaton'
   | 'SANY'
-  | 'SKF / Lincoln';
+  | 'SKF / Lincoln'
+  | 'Other';
 
 export type DocType =
   | 'Diagnostics'
@@ -89,6 +91,7 @@ export const DOC_SYSTEMS: DocSystem[] = [
   'Eaton',
   'SANY',
   'SKF / Lincoln',
+  'Other',
 ];
 
 export const SYSTEM_COLORS: Record<DocSystem, string> = {
@@ -107,6 +110,7 @@ export const SYSTEM_COLORS: Record<DocSystem, string> = {
   Eaton: '#005EB8',
   SANY: '#E31E24',
   'SKF / Lincoln': '#005DAA',
+  Other: '#6B7280',
 };
 
 export const SYSTEM_ICONS: Record<DocSystem, string> = {
@@ -125,6 +129,7 @@ export const SYSTEM_ICONS: Record<DocSystem, string> = {
   Eaton: 'EA',
   SANY: 'SY',
   'SKF / Lincoln': 'SL',
+  Other: 'RF',
 };
 
 export const TYPE_ICONS: Record<DocType, string> = {
@@ -846,50 +851,6 @@ export const EXISTING_TECH_DOCS: TechDoc[] = [
   // ZF / WABCO
   // ===========================================================================
 
-    {
-    id: 'zf-vg750-transfer-case',
-    system: 'ZF / WABCO',
-    type: 'Reference',
-    title: 'ZF VG 750 Transfer Case Repair Manual',
-    subtitle: 'VG 750 · Repair Manual · Edition 1999',
-    docNumber: '5871 871 002',
-    pages: 72,
-    year: 1999,
-    appliesTo: [],
-    craneTypes: ['LTM', 'GMK'],
-    summary:
-      'ZF repair manual for the VG 750 transfer case. Covers technical data, '
-      + 'cross-sections, exploded views, tightening torques, adjustment data '
-      + 'and complete repair procedures.',
-    fileName: 'ZF VG750 Transfer Case Repair Manual.pdf',
-    cleanFile: 'ZF VG750 Transfer Case Repair Manual.pdf',
-    sections: [
-      {
-        ref: 'Technical Data',
-        title: 'Technical Data',
-        summary:
-          'Technical specifications and reference data for the ZF VG 750 transfer case.',
-      },
-      {
-        ref: 'Cross-Sections',
-        title: 'Cross-Sections & Exploded Views',
-        summary:
-          'Component identification using sectional and exploded-view drawings.',
-      },
-      {
-        ref: 'Torques',
-        title: 'Tightening Torques & Adjustment Data',
-        summary:
-          'Specified tightening torques and adjustment values used during repair.',
-      },
-      {
-        ref: 'Repair',
-        title: 'Repair Procedures',
-        summary:
-          'Disassembly, inspection, repair, adjustment and reassembly procedures.',
-      },
-    ],
-  },
   {
     id: 'zf-as-tronic-manual',
     system: 'ZF / WABCO',
@@ -1287,7 +1248,9 @@ export const EXISTING_TECH_DOCS: TechDoc[] = [
 
 // Keep the raw catalogue object identity stable for existing consumers. Page targets are
 // resolved from explicit section metadata by sectionPdfPage() without rewriting records.
-export const TECH_DOCS: TechDoc[] = [...EXISTING_TECH_DOCS, ...NEW_MANUAL_DOCS, ...LTM1120_AT40_DOCS, ...GMK5250XL1_DOCS];
+export const TECH_DOCS: TechDoc[] = [...EXISTING_TECH_DOCS, ...NEW_MANUAL_DOCS, ...LTM1120_AT40_DOCS, ...GMK5250XL1_DOCS, ...IMPORTED_MANUAL_DOCS];
+
+export { IMPORTED_MANUAL_DOCS };
 
 function explicitPdfPage(ref: string, pages?: number): number | undefined {
   const match = /^\s*(?:PDF\s+)?p\.\s*(\d+)\s*$/i.exec(ref);
