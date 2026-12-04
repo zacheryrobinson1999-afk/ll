@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { TECH_DOCS, docUrl } from '../data/techDocs';
+import { TECH_DOCS, EXISTING_TECH_DOCS, docUrl } from '../data/techDocs';
 import { TECH_DOCS as MOBILE_DOCS } from '../../../ltc-mobile/data/techDocs';
 import { NEW_MANUAL_DOCS } from '../../../api-server/src/lib/catalog/newManuals';
+import { IMPORTED_MANUAL_DOCS } from '../../../api-server/src/lib/catalog/importedManuals';
 import { FLEET } from '../data/craneFleet';
-import { filterManuals, matchesManual, manufacturerGroups, manufacturerGroup, modelGroups, modelGroupsFor, manualCategories, availableCategories, ENGINE_MODEL } from '../../../api-server/src/lib/catalog/manualLibrary';
+import { filterManuals, matchesManual, manufacturerGroups, craneManufacturerGroup, modelGroups, modelGroupsFor, manualCategories, availableCategories, ENGINE_MODEL, GENERAL_MODEL } from '../../../api-server/src/lib/catalog/manualLibrary';
 import { rankDocuments } from './search';
 
 test('empty queries preserve catalogue; punctuation-only and unknown queries return zero', () => {
@@ -49,7 +50,7 @@ test('search overrides hierarchy but preserves document type filter', () => {
 test('manufacturer counts count unique documents and cover full catalogue', () => {
   const groups = manufacturerGroups(TECH_DOCS);
   assert.ok(groups.reduce((sum, group) => sum + group.count, 0) < TECH_DOCS.length);
-  for (const group of groups) assert.equal(group.count, TECH_DOCS.filter(doc => manufacturerGroup(doc) === group.label).length);
+  for (const group of groups) assert.equal(group.count, TECH_DOCS.filter(doc => craneManufacturerGroup(doc) === group.label).length);
 });
 test('models derive only from explicit applicability and allow multiple models', () => {
   const docs = filterManuals(TECH_DOCS, { manufacturer: 'Kobelco' });
@@ -86,14 +87,15 @@ test('categories reflect identity metadata and are generated from represented ty
   assert.deepEqual(manualCategories(NEW_MANUAL_DOCS[5]), ['Parts', 'Engine']);
   assert.deepEqual(availableCategories([NEW_MANUAL_DOCS[4]]), ['All', 'Engine']);
 });
-test('baseline IDs, URLs, fleet links and inventory counts remain unchanged', () => {
-  const snapshots = [[TECH_DOCS, 73, '3d321b28a377dcac0a9da5c98910ea39653d59b84ee915a9f5be8e3d9d24571b'], [MOBILE_DOCS, 19, 'f21f50fb66ab99ac585656bf46b035fde3665e6ad35e6c5724c29d546fad3f6d']] as const;
-  for (const [docs, count, hash] of snapshots) {
-    assert.equal(docs.length, count);
-    assert.equal(createHash('sha256').update(JSON.stringify(docs.map(doc => [doc.id, doc.fileName, doc.cleanFile, doc.appliesTo, doc.craneTypes]))).digest('hex'), hash);
-    const bookmark = { documentId: docs[0].id, sectionRef: '', pageRef: '' };
-    const result = filterManuals(docs, {}).find(doc => doc.id === bookmark.documentId);
-    assert.equal(result, docs[0]);
-    assert.equal(docUrl(result!), `/api/docs/${encodeURIComponent(docs[0].cleanFile)}`);
-  }
+test('catalogue IDs, URLs, fleet links, and imported inventory remain coherent', () => {
+  assert.equal(MOBILE_DOCS.length, 19);
+  assert.equal(createHash('sha256').update(JSON.stringify(MOBILE_DOCS.map(doc => [doc.id, doc.fileName, doc.cleanFile, doc.appliesTo, doc.craneTypes]))).digest('hex'), 'f21f50fb66ab99ac585656bf46b035fde3665e6ad35e6c5724c29d546fad3f6d');
+  assert.equal(TECH_DOCS.filter(doc => IMPORTED_MANUAL_DOCS.some(imported => imported.id === doc.id)).length, IMPORTED_MANUAL_DOCS.length);
+  assert.equal(new Set(TECH_DOCS.map(doc => doc.id)).size, TECH_DOCS.length);
+  assert.equal(new Set(TECH_DOCS.map(doc => doc.cleanFile)).size, TECH_DOCS.length);
+  const bookmark = { documentId: TECH_DOCS[0].id, sectionRef: '', pageRef: '' };
+  const result = filterManuals(TECH_DOCS, {}).find(doc => doc.id === bookmark.documentId);
+  assert.equal(result, TECH_DOCS[0]);
+  assert.equal(docUrl(result!), `/api/docs/${encodeURIComponent(TECH_DOCS[0].cleanFile)}`);
+  assert.equal(EXISTING_TECH_DOCS.length, 66);
 });

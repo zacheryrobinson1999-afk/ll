@@ -1,209 +1,121 @@
+import { BookOpen, Bolt, Calculator, Droplets, Gauge, Search, Settings2, Truck, Wrench, type LucideIcon } from 'lucide-react';
 import { Link } from 'wouter';
-import {
-  Truck,
-  Wrench,
-  BookOpen,
-  Calculator,
-  ArrowRight,
-} from 'lucide-react';
 
 import { UnifiedSearchBox } from '@/components/unified-search';
+import { FLEET } from '@/data/craneFleet';
+import { TECH_DOCS } from '@/data/techDocs';
+import { manualCategories } from '../../../api-server/src/lib/catalog/manualLibrary';
 
-const quickLinks = [
-  {
-    title: 'Crane Fleet',
-    description: 'View crane specifications and details',
-    icon: Truck,
-    href: '/fleet',
-  },
-  {
-    title: 'Maintenance',
-    description: 'Service and inspection procedures',
-    icon: Wrench,
-    href: '/maintenance',
-  },
-  {
-    title: 'Documents',
-    description: 'Technical manuals and reference',
-    icon: BookOpen,
-    href: '/docs',
-  },
-  {
-    title: 'Tools',
-    description: 'Calculators and engineering tools',
-    icon: Calculator,
-    href: '/tools',
-  },
+const startActions: Array<{ title: string; description: string; href: string; icon: LucideIcon }> = [
+  { title: 'Find a manual', description: 'Search the technical library by machine, system, or document number.', href: '/docs', icon: BookOpen },
+  { title: 'Select a crane', description: 'Open specifications, related documents, and model-level context.', href: '/fleet', icon: Truck },
+  { title: 'Run a tool', description: 'Open the engineering calculators and technician utilities.', href: '/tools', icon: Calculator },
+  { title: 'Open service', description: 'Browse maintenance procedures and daily service workflows.', href: '/maintenance', icon: Wrench },
+];
+
+const jobShortcuts: Array<{ title: string; description: string; href: string; icon: LucideIcon }> = [
+  { title: 'Diagnostics', description: 'Fault codes, troubleshooting, and control references.', href: '/docs?subsystem=Crane%20controls', icon: Gauge },
+  { title: 'Hydraulics', description: 'Pumps, circuits, and hydraulic system references.', href: '/docs?subsystem=Hydraulics', icon: Droplets },
+  { title: 'Electrical', description: 'Wiring diagrams, schematics, and circuit references.', href: '/docs?subsystem=Electrical', icon: Bolt },
+  { title: 'Parts & service', description: 'Parts catalogues, service fills, and workshop material.', href: '/docs?subsystem=Parts', icon: Settings2 },
 ];
 
 export default function HomePage() {
+  const categoryCount = new Set(TECH_DOCS.flatMap(manualCategories)).size;
+
   return (
     <div className="min-h-full bg-background pb-20 xl:pb-0">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-
-        {/* HERO */}
-        <section className="relative overflow-hidden border-b border-border py-8 sm:py-12 lg:py-20">
-          {/* Decorative industrial glow */}
-          <div className="pointer-events-none absolute right-0 top-0 h-80 w-80 rounded-full bg-primary/5 blur-3xl" />
-
-          <div className="relative grid items-center gap-10 lg:grid-cols-2">
-
-            {/* Hero text */}
-            <div>
-              <div className="mb-4 flex items-center gap-3">
-                <span className="h-1 w-8 bg-primary" />
-
-                <span className="text-xs font-bold uppercase tracking-[0.25em] text-primary">
-                  Technician Hub
-                </span>
-              </div>
-
-              <h1 className="brand-heading max-w-xl text-4xl font-bold uppercase leading-[0.9] tracking-wide sm:text-6xl lg:text-7xl">
-                <span className="block text-foreground">
-                  Everything Crane.
-                </span>
-
-                <span className="block text-primary">
-                  One Hub.
-                </span>
-              </h1>
-
-              <p className="mt-4 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-                Crane information, maintenance procedures, technical
-                documents and engineering tools — all in one place.
-              </p>
+      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-8">
+        <section className="grid gap-6 border-b border-border py-8 sm:py-10 lg:grid-cols-[1.15fr_.85fr] lg:items-stretch lg:py-12">
+          <div className="flex flex-col justify-center">
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-1 w-8 bg-primary" />
+              <span className="text-xs font-bold uppercase tracking-[0.24em] text-primary">Technician workbench</span>
             </div>
+            <h1 className="brand-heading max-w-3xl text-4xl font-bold uppercase leading-[0.95] tracking-wide sm:text-6xl">
+              Move from machine <span className="text-primary">to answer.</span>
+            </h1>
+            <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
+              Start with the crane, the job, or the document number. CraneHub keeps the next useful reference within one or two taps.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/fleet" className="inline-flex min-h-12 items-center gap-2 rounded-md bg-primary px-5 text-sm font-extrabold uppercase tracking-wide text-primary-foreground shadow-lg shadow-primary/10 hover:bg-primary/90">
+                <Truck className="h-5 w-5" /> Browse fleet
+              </Link>
+              <Link href="/docs" className="inline-flex min-h-12 items-center gap-2 rounded-md border border-border bg-card px-5 text-sm font-extrabold uppercase tracking-wide hover:border-primary/60 hover:bg-secondary">
+                <BookOpen className="h-5 w-5 text-primary" /> Open manuals
+              </Link>
+            </div>
+          </div>
 
-            {/* Mobile crane visual */}
-            <div className="relative hidden min-h-[260px] lg:block">
-              <div className="absolute inset-0 bg-gradient-to-l from-primary/10 via-transparent to-transparent" />
-
-              <svg
-                viewBox="0 0 620 330"
-                role="img"
-                aria-label="Stylised yellow mobile crane"
-                className="absolute inset-0 h-full w-full"
-              >
-                <defs>
-                  <linearGradient id="crane-yellow" x1="0" x2="1">
-                    <stop stopColor="hsl(var(--primary))" />
-                    <stop offset="1" stopColor="#d79a00" />
-                  </linearGradient>
-                  <linearGradient id="crane-steel" x1="0" x2="1">
-                    <stop stopColor="#263341" />
-                    <stop offset="1" stopColor="#111923" />
-                  </linearGradient>
-                </defs>
-
-                <g opacity="0.18" stroke="hsl(var(--primary))" strokeWidth="1">
-                  <path d="M54 60H570M54 120H570M54 180H570M54 240H570" />
-                  <path d="M120 28V285M240 28V285M360 28V285M480 28V285" />
-                </g>
-
-                <path d="M52 277H575" stroke="hsl(var(--border))" strokeWidth="4" />
-                <path d="M72 269H555" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="8 9" opacity="0.7" />
-
-                <g stroke="hsl(var(--background))" strokeWidth="5" strokeLinejoin="round">
-                  <path d="M173 226H366L401 257H142L173 226Z" fill="url(#crane-steel)" />
-                  <path d="M176 201H328L365 226H158L176 201Z" fill="url(#crane-yellow)" />
-                  <path d="M208 166H303L331 201H178L208 166Z" fill="url(#crane-steel)" />
-                  <path d="M255 142H315V167H248L255 142Z" fill="url(#crane-yellow)" />
-                  <path d="M292 143L472 50L485 69L324 176Z" fill="url(#crane-yellow)" />
-                  <path d="M310 151L475 66" stroke="#fff0b5" strokeWidth="3" opacity="0.6" />
-                  <path d="M470 49L548 30L554 47L484 70Z" fill="url(#crane-steel)" />
-                  <path d="M542 42V150" stroke="hsl(var(--primary))" strokeWidth="3" />
-                  <path d="M542 148L530 169H554L542 148Z" fill="url(#crane-yellow)" />
-                  <path d="M142 257H401L421 273H123L142 257Z" fill="url(#crane-yellow)" />
-                </g>
-
-                <g fill="hsl(var(--background))" stroke="hsl(var(--primary))" strokeWidth="6">
-                  <circle cx="184" cy="276" r="24" />
-                  <circle cx="337" cy="276" r="24" />
-                </g>
-                <g fill="hsl(var(--muted-foreground))">
-                  <circle cx="184" cy="276" r="8" />
-                  <circle cx="337" cy="276" r="8" />
-                </g>
-
-                <g fill="hsl(var(--primary))">
-                  <path d="M112 250H139V265H104Z" />
-                  <path d="M397 250H425L437 265H397Z" />
-                </g>
-              </svg>
-
-              <div className="absolute bottom-2 right-0 text-right">
-                <div className="brand-heading text-6xl font-bold uppercase leading-none text-primary/10">
-                  MOBILE CRANE
-                </div>
+          <div className="rounded-2xl border border-primary/25 bg-card p-4 shadow-2xl shadow-black/20 sm:p-5">
+            <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Start here</p>
+                <h2 className="mt-1 text-xl font-bold">Choose your next move</h2>
               </div>
+              <div className="rounded-md bg-primary/10 p-2 text-primary"><Wrench className="h-5 w-5" /></div>
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              {startActions.map((action) => {
+                const Icon = action.icon;
+                return <Link key={action.href} href={action.href} className="group rounded-xl border border-border bg-background/45 p-4 transition-colors hover:border-primary/60 hover:bg-secondary">
+                  <div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span><h3 className="font-bold">{action.title}</h3></div>
+                  <p className="mt-3 text-sm leading-5 text-muted-foreground">{action.description}</p>
+                </Link>;
+              })}
             </div>
           </div>
         </section>
 
-        {/* SEARCH */}
-        <section className="relative -mt-1 py-6">
+        <section className="relative py-6" aria-labelledby="global-search-heading">
+          <div className="mb-3 flex items-center gap-3">
+            <Search className="h-5 w-5 text-primary" />
+            <h2 id="global-search-heading" className="text-lg font-bold">Search the workbench</h2>
+          </div>
           <UnifiedSearchBox />
         </section>
 
-        {/* QUICK ACCESS */}
-        <section className="py-6">
-          <SectionHeading title="Quick Access" />
+        <section className="grid grid-cols-2 gap-3 border-y border-border py-5 sm:grid-cols-4" aria-label="Library summary">
+          <Stat value={FLEET.length} label="fleet models" />
+          <Stat value={TECH_DOCS.length} label="indexed manuals" />
+          <Stat value={categoryCount} label="job categories" />
+          <Stat value="24/7" label="public access" />
+        </section>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {quickLinks.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className="group border border-border bg-card p-4 sm:p-5 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:bg-secondary"
-                >
-                  <div className="mb-4 flex h-11 w-11 sm:mb-6 sm:h-12 sm:w-12 items-center justify-center rounded-md bg-primary/10 text-primary">
-                    <Icon className="h-6 w-6" />
-                  </div>
-
-                  <h3 className="text-base font-bold uppercase tracking-wide">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-2 min-h-[42px] text-sm leading-5 text-muted-foreground">
-                    {item.description}
-                  </p>
-
-                  <div className="mt-4 flex items-center gap-1 text-sm sm:mt-5 font-bold uppercase text-primary">
-                    Open
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </Link>
-              );
+        <section className="py-8" aria-labelledby="common-jobs-heading">
+          <SectionHeading title="Common jobs" subtitle="Jump straight to the reference type you need on site." />
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {jobShortcuts.map((job) => {
+              const Icon = job.icon;
+              return <Link key={job.href} href={job.href} className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/60 hover:bg-secondary">
+                <span className="flex h-11 w-11 items-center justify-center rounded-md bg-primary/10 text-primary"><Icon className="h-6 w-6" /></span>
+                <h3 className="mt-5 text-lg font-bold">{job.title}</h3>
+                <p className="mt-2 text-sm leading-5 text-muted-foreground">{job.description}</p>
+              </Link>;
             })}
           </div>
         </section>
 
+        <section className="grid gap-5 border-t border-border py-8 lg:grid-cols-[1fr_auto] lg:items-center">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">A simple field workflow</p>
+            <h2 className="mt-2 text-2xl font-bold">Identify. Find. Act.</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">Use Fleet to confirm the machine, Manuals to verify the source, and Tools or Maintenance to carry out the next step.</p>
+          </div>
+          <Link href="/maintenance" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-primary/40 bg-primary/10 px-5 text-sm font-extrabold uppercase tracking-wide text-primary hover:bg-primary/20">
+            Open maintenance
+          </Link>
+        </section>
       </div>
     </div>
   );
 }
 
-function SectionHeading({
-  title,
-  action,
-}: {
-  title: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="mb-5 flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <span className="h-7 w-1 bg-primary" />
+function Stat({ value, label }: { value: number | string; label: string }) {
+  return <div className="rounded-lg border border-border bg-card/50 px-4 py-3"><div className="text-2xl font-black text-primary sm:text-3xl">{value}</div><div className="mt-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">{label}</div></div>;
+}
 
-        <h2 className="brand-heading text-2xl font-bold uppercase tracking-wide">
-          {title}
-        </h2>
-      </div>
-
-      {action}
-    </div>
-  );
+function SectionHeading({ title, subtitle }: { title: string; subtitle: string }) {
+  return <div className="mb-5"><div className="flex items-center gap-3"><span className="h-7 w-1 bg-primary" /><h2 className="brand-heading text-2xl font-bold uppercase tracking-wide">{title}</h2></div><p className="mt-2 text-sm text-muted-foreground">{subtitle}</p></div>;
 }
